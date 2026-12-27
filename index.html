@@ -231,22 +231,40 @@ function chapter(m, si, mi, idx){
   </section>`;
 }
 
+const HIDDEN_SECTIONS = ['demo class'];
+function visibleSections(header){
+  return header.sections.filter(s => !HIDDEN_SECTIONS.includes(s.name.trim().toLowerCase()));
+}
+
+function setChapterOpen(ch, btn, open){
+  ch.dataset.o = open;
+  btn.setAttribute('aria-expanded', open);
+  const inertDiv = ch.querySelector('.acc > div');
+  if (open) inertDiv.removeAttribute('inert'); else inertDiv.setAttribute('inert','');
+}
+
 function render(){
   const header = DATA.section_headers[TAB];
+  const sections = visibleSections(header);
   let idx = 0, any = false;
-  const out = header.sections.map((s, si) => {
+  const out = sections.map((s, si) => {
     const chs = s.modules.map((m, mi) => chapter(m, si, mi, idx++)).filter(Boolean);
     if (!chs.length) return '';
     any = true;
-    const label = header.sections.length > 1 ? `<div class="slabel">${s.name.trim()}</div>` : '';
+    const label = sections.length > 1 ? `<div class="slabel">${s.name.trim()}</div>` : '';
     return `${label}<div class="list">${chs.join('')}</div>`;
   }).join('');
   document.getElementById('body').innerHTML = out;
   document.getElementById('empty').style.display = any ? 'none' : '';
 
+  // toggling a chapter only flips its own DOM attributes (no re-render), so the
+  // accordion / chevron / lesson-row CSS transitions actually get to animate
   document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-    OPEN[b.dataset.k] = !OPEN[b.dataset.k];
-    render();
+    const key = b.dataset.k;
+    const open = !OPEN[key];
+    OPEN[key] = open;
+    setChapterOpen(b.closest('.ch'), b, open);
+    updateXallLabel();
   });
   document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     await navigator.clipboard.writeText(b.dataset.copy);
@@ -259,17 +277,25 @@ function render(){
 function allKeys(){
   const header = DATA.section_headers[TAB];
   const keys = [];
-  header.sections.forEach((s, si) => s.modules.forEach((m, mi) => keys.push(moduleKey(si, mi))));
+  visibleSections(header).forEach((s, si) => s.modules.forEach((m, mi) => keys.push(moduleKey(si, mi))));
   return keys;
 }
-function renderXall(){
+function updateXallLabel(){
   const keys = allKeys();
   const allOpen = keys.length && keys.every(k => OPEN[k]);
   document.getElementById('xall').innerHTML = `${allOpen ? ICONS.collapse : ICONS.expand}${allOpen ? 'গুটিয়ে নাও' : 'সব খোলো'}`;
+  return allOpen;
+}
+function renderXall(){
+  const allOpen = updateXallLabel();
   document.getElementById('xall').onclick = () => {
-    const open = !allOpen;
-    keys.forEach(k => OPEN[k] = open);
-    render(); renderXall();
+    const target = !allOpen;
+    allKeys().forEach(k => {
+      OPEN[k] = target;
+      const btn = document.querySelector(`[data-k="${k}"]`);
+      if (btn) setChapterOpen(btn.closest('.ch'), btn, target);
+    });
+    renderXall();
   };
 }
 
