@@ -9,7 +9,7 @@
 *{box-sizing:border-box;margin:0}
 :root{
   --bg:#0b0c10; --ink:#f4f5f7; --mu:#9093a1; --card:#15161c; --card2:#1c1d25; --line:rgba(255,255,255,.08);
-  --lime:#b4ff39; --ease:cubic-bezier(.22,1,.36,1);
+  --lime:#b4ff39; --ease:cubic-bezier(.22,1,.36,1); --wrap:1180px;
 }
 html{color-scheme:dark}
 body{font-family:'Hind Siliguri','Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;-webkit-font-smoothing:antialiased;padding-bottom:calc(84px + env(safe-area-inset-bottom));overflow-x:hidden}
@@ -33,6 +33,9 @@ img{display:block}
 .kick{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--lime)}
 .htitle{font-family:'Space Grotesk',sans-serif;font-size:clamp(26px,7.4vw,36px);line-height:1.08;font-weight:700;letter-spacing:-.02em;margin-top:8px;text-wrap:balance}
 
+/* ---------------- centered wrap for desktop ---------------- */
+.hero-top,.hero-copy,.stats,.search-wrap,.grid-wrap{max-width:var(--wrap);margin-left:auto;margin-right:auto;width:100%}
+
 /* ---------------- stat strip ---------------- */
 .stats{position:relative;z-index:3;display:flex;gap:10px;padding:0 18px;margin-top:18px;overflow-x:auto;scrollbar-width:none}
 .stats::-webkit-scrollbar{display:none}
@@ -41,54 +44,78 @@ img{display:block}
 .stat span{font-size:11px;color:var(--mu)}
 
 /* ---------------- search ---------------- */
-.search-wrap{padding:18px 18px 4px}
-.search{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.search-wrap{padding:18px 18px 4px;display:flex;gap:12px;align-items:center}
+.search{display:flex;align-items:center;gap:10px;height:46px;padding:0 16px;border-radius:14px;background:var(--card);border:1px solid var(--line);flex:1;min-width:0}
 .search input{all:unset;flex:1;min-width:0;font-size:15px;color:var(--ink)}
 .search input::placeholder{color:var(--mu)}
 .search svg{flex:none;color:var(--mu)}
+
+/* ---------------- desktop top tabs (hidden on mobile) ---------------- */
+.toptabs{display:none;flex:none;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
+.ttbtn{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mu);white-space:nowrap;transition:.2s}
+.ttbtn[aria-pressed=true]{background:var(--lime);color:#06130b}
+.ttbtn[aria-pressed=true] svg{stroke:#06130b}
+.ttbtn:hover:not([aria-pressed=true]){color:var(--ink)}
 
 /* ---------------- grid of subject tiles ---------------- */
 .grid-wrap{padding:16px 18px 10px}
 .grid-wrap>h2{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mu);margin:18px 2px 10px}
 .grid-wrap>h2:first-child{margin-top:0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{position:relative;aspect-ratio:1/.92;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid var(--line);transition:transform .25s var(--ease)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}
+.tile{position:relative;aspect-ratio:1/.92;border-radius:18px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:1px solid var(--line);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
 .tile:active{transform:scale(.96)}
 .tile::before{content:"";position:absolute;inset:0;opacity:.85;background:var(--grad)}
 .tile::after{content:"";position:absolute;right:-18px;bottom:-22px;width:92px;height:92px;border-radius:50%;background:rgba(255,255,255,.08)}
 .tile>*{position:relative;z-index:1}
 .tico{width:38px;height:38px;border-radius:11px;background:rgba(0,0,0,.22);display:grid;place-items:center;color:#fff}
 .tname{display:block;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16.5px;line-height:1.2;color:#fff;letter-spacing:-.01em}
-.tcount{display:block;font-size:12px;color:rgba(255,255,255,.75);margin-top:4px}
+.tcount{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.75);margin-top:4px}
+.chev{transition:transform .3s var(--ease);flex:none}
+.tile[aria-expanded=true] .chev{transform:rotate(180deg)}
+.tile[aria-expanded=true]{box-shadow:0 0 0 2px var(--lime) inset}
 .empty{padding:50px 18px;text-align:center;color:var(--mu);font-size:14px}
 
-/* ---------------- tab bar ---------------- */
+/* ---------------- inline expand panel (replaces mobile sheet) ---------------- */
+.expand{grid-column:1/-1;background:var(--card2);border:1px solid var(--line);border-radius:16px;overflow:hidden;animation:drop .3s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.exp-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.exp-ico{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.exp-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:15.5px;flex:1;min-width:0}
+.exp-sub{font-size:12px;color:var(--mu);margin-top:1px}
+.exp-list{padding:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px}
+.ln{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:12px;transition:background .2s}
+.ln:hover,.ln:active{background:var(--card)}
+.pl{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff}
+.ln p{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.35}
+.ln p small{display:block;font-size:12px;font-weight:400;color:var(--mu);margin-top:2px}
+.demo{font-size:10px;font-weight:800;letter-spacing:.03em;color:#06130b;background:var(--lime);padding:2px 6px;border-radius:5px;margin-left:7px;vertical-align:middle}
+.go{flex:none;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;transition:transform .2s}
+.ln:active .go{transform:scale(.88)}
+.ft{text-align:center;font-size:12px;color:var(--mu);padding:22px 0 8px}
+
+/* ---------------- mobile bottom tab bar ---------------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;padding:8px 18px calc(10px + env(safe-area-inset-bottom));gap:8px;background:rgba(11,12,16,.82);backdrop-filter:blur(22px) saturate(160%);border-top:1px solid var(--line)}
 .tbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;color:var(--mu);font-size:11.5px;font-weight:600;transition:.25s}
 .tbtn[aria-pressed=true]{color:#06130b;background:var(--lime)}
 .tbtn[aria-pressed=true] svg{stroke:#06130b}
 
-/* ---------------- sheet ---------------- */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s;z-index:50}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:86vh;background:var(--card2);border-radius:22px 22px 0 0;border:1px solid var(--line);border-bottom:0;transform:translateY(100%);transition:transform .4s var(--ease);display:flex;flex-direction:column}
-.sheet.on{transform:translateY(0)}
-.grab{width:36px;height:4px;border-radius:4px;background:var(--line);margin:10px auto 2px}
-.sh-head{display:flex;align-items:center;gap:12px;padding:12px 18px 14px;border-bottom:1px solid var(--line)}
-.sh-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:none}
-.sh-title{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:17px;flex:1;min-width:0}
-.sh-sub{font-size:12px;color:var(--mu);margin-top:1px}
-.sh-close{width:34px;height:34px;border-radius:10px;background:var(--card);display:grid;place-items:center;flex:none}
-.sh-list{overflow-y:auto;padding:6px 10px calc(18px + env(safe-area-inset-bottom))}
-.ln{display:flex;align-items:center;gap:12px;padding:13px 10px;border-radius:14px;transition:background .2s}
-.ln:active{background:var(--card)}
-.pl{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff}
-.ln p{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.35}
-.ln p small{display:block;font-size:12px;font-weight:400;color:var(--mu);margin-top:2px}
-.demo{font-size:10px;font-weight:800;letter-spacing:.03em;color:#06130b;background:var(--lime);padding:2px 6px;border-radius:5px;margin-left:7px;vertical-align:middle}
-.go{flex:none;width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;transition:transform .2s}
-.ln:active .go{transform:scale(.88)}
-.ft{text-align:center;font-size:12px;color:var(--mu);padding:22px 0 8px}
+/* ================= DESKTOP ================= */
+@media (min-width:860px){
+  body{padding-bottom:40px}
+  .hero{height:320px}
+  .hero-top,.hero-copy,.stats,.search-wrap,.grid-wrap{padding-left:36px;padding-right:36px}
+  .htitle{font-size:clamp(30px,3.6vw,44px)}
+  .stats{overflow-x:visible;flex-wrap:wrap;margin-top:22px}
+  .stat{padding:12px 18px;min-width:100px}
+  .search-wrap{padding-top:22px}
+  .toptabs{display:flex}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+  .tile{cursor:pointer}
+  .tile:hover{transform:translateY(-4px);box-shadow:0 14px 30px -10px rgba(0,0,0,.5)}
+  .tile[aria-expanded=true]:hover{transform:none}
+  .exp-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .tabbar{display:none}
+}
 </style>
 </head>
 <body>
@@ -112,23 +139,13 @@ img{display:block}
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
     <input id="q" placeholder="সাবজেক্ট বা লেসন খুঁজুন…">
   </label>
+  <nav class="toptabs" id="toptabs" role="tablist"></nav>
 </div>
 
 <div class="grid-wrap" id="body"></div>
 <p class="ft">© Hulkenstein</p>
 
 <nav class="tabbar" id="tabs" role="tablist"></nav>
-
-<div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet">
-  <div class="grab"></div>
-  <div class="sh-head">
-    <span class="sh-ico" id="shIco"></span>
-    <div><div class="sh-title" id="shTitle"></div><div class="sh-sub" id="shSub"></div></div>
-    <button class="sh-close" id="shClose"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-  </div>
-  <div class="sh-list" id="shList"></div>
-</div>
 
 <script>
 const ICONS = {
@@ -143,6 +160,7 @@ const ICONS = {
   stack:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
   home:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>',
   target:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+  chev:'<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
 };
 const THEME = {
   chemistry:{grad:'linear-gradient(140deg,#1f6e4a,#0e3f2a)',icon:ICONS.flask,solid:'#1f8a56'},
@@ -165,6 +183,7 @@ function themeFor(name){
 }
 
 let DATA = null, Q = '';
+const EXPANDED = new Set();
 const dur = t => t ? t.replace(/:/g,' ').replace(/hr/g,'ঘ').replace(/min/g,'মি').replace(/sec/g,'সে') : '';
 const fmtDur = s => s.replace(/:/g,' ').replace(/hr/g,'ঘ ').replace(/min/g,'মি ').replace(/sec/g,'সে');
 
@@ -177,52 +196,48 @@ function row(t, th){
   return `<a class="ln" href="${t.video_link}" target="_blank" rel="noopener"><span class="pl" style="background:${th.solid}">${ICONS.play}</span><p>${t.name}${t.video_duration_time ? `<small>${dur(t.video_duration_time)}</small>` : ''}${demo}</p><span class="go">${ICONS.play}</span></a>`;
 }
 
-function openSheet(m, sectionLabel){
-  const th = themeFor(m.name);
-  document.getElementById('shIco').style.background = th.solid;
-  document.getElementById('shIco').innerHTML = th.icon;
-  document.getElementById('shTitle').textContent = m.name.trim();
-  document.getElementById('shSub').textContent = `${sectionLabel ? sectionLabel + ' · ' : ''}${m.tutorials.length} আইটেম`;
-  document.getElementById('shList').innerHTML = m.tutorials.map(t => row(t, th)).join('');
-  document.getElementById('scrim').classList.add('on');
-  document.getElementById('sheet').classList.add('on');
+function expandPanel(m, sectionLabel, th, items){
+  return `<div class="expand">
+    <div class="exp-head">
+      <span class="exp-ico" style="background:${th.solid}">${th.icon}</span>
+      <div><div class="exp-title">${m.name.trim()}</div><div class="exp-sub">${sectionLabel ? sectionLabel + ' · ' : ''}${items.length} আইটেম</div></div>
+    </div>
+    <div class="exp-list">${items.map(t => row(t, th)).join('')}</div>
+  </div>`;
 }
-function closeSheet(){
-  document.getElementById('scrim').classList.remove('on');
-  document.getElementById('sheet').classList.remove('on');
-}
-document.getElementById('scrim').onclick = closeSheet;
-document.getElementById('shClose').onclick = closeSheet;
 
-function tile(m, sectionLabel){
+function tile(m, sectionLabel, key){
   const items = Q ? m.tutorials.filter(t => t.name.toLowerCase().includes(Q)) : m.tutorials;
   if (!items.length) return '';
   const th = themeFor(m.name);
-  const idx = DATA.__modules.push({m, sectionLabel}) - 1;
-  return `<button class="tile" data-i="${idx}" style="--grad:${th.grad}"><span class="tico">${th.icon}</span><span><span class="tname">${m.name.trim()}</span><span class="tcount">${items.length} আইটেম</span></span></button>`;
+  const open = EXPANDED.has(key);
+  const btn = `<button class="tile" data-key="${key}" aria-expanded="${open}" style="--grad:${th.grad}"><span class="tico">${th.icon}</span><span><span class="tname">${m.name.trim()}</span><span class="tcount">${items.length} আইটেম ${ICONS.chev}</span></span></button>`;
+  return open ? btn + expandPanel(m, sectionLabel, th, items) : btn;
 }
 
 function render(){
-  DATA.__modules = [];
   const header = DATA.section_headers[window.__tab ?? 0];
-  const out = header.sections.map(s => {
-    const tiles = s.modules.map(m => tile(m, header.sections.length > 1 ? s.name.trim() : '')).filter(Boolean);
+  const out = header.sections.map((s, si) => {
+    const tiles = s.modules.map((m, mi) => tile(m, header.sections.length > 1 ? s.name.trim() : '', `${window.__tab}-${si}-${mi}`)).filter(Boolean);
     if (!tiles.length) return '';
     const label = header.sections.length > 1 ? `<h2>${s.name.trim()}</h2>` : '';
     return `${label}<div class="grid">${tiles.join('')}</div>`;
   }).join('');
   document.getElementById('body').innerHTML = out || '<p class="empty">কিছু পাওয়া যায়নি</p>';
   document.querySelectorAll('.tile').forEach(b => b.onclick = () => {
-    const { m, sectionLabel } = DATA.__modules[+b.dataset.i];
-    openSheet(m, sectionLabel);
+    const k = b.dataset.key;
+    EXPANDED.has(k) ? EXPANDED.delete(k) : EXPANDED.add(k);
+    render();
   });
 }
 
 function renderTabs(){
   const icons = [ICONS.home, ICONS.target];
-  document.getElementById('tabs').innerHTML = DATA.section_headers.map((h,i)=>
-    `<button class="tbtn" data-i="${i}" aria-pressed="${i===(window.__tab??0)}">${icons[i]||ICONS.stack}<span>${h.name.trim()}</span></button>`).join('');
-  document.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>{window.__tab=+b.dataset.i;renderTabs();render();window.scrollTo({top:0,behavior:'smooth'})});
+  const html = DATA.section_headers.map((h,i)=>
+    `<button class="__CLS__" data-i="${i}" aria-pressed="${i===(window.__tab??0)}">${icons[i]||ICONS.stack}<span>${h.name.trim()}</span></button>`).join('');
+  document.getElementById('tabs').innerHTML = html.replace(/__CLS__/g,'tbtn');
+  document.getElementById('toptabs').innerHTML = html.replace(/__CLS__/g,'ttbtn');
+  document.querySelectorAll('.tbtn,.ttbtn').forEach(b=>b.onclick=()=>{window.__tab=+b.dataset.i;EXPANDED.clear();renderTabs();render();window.scrollTo({top:0,behavior:'smooth'})});
 }
 
 async function boot(){
