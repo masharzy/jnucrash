@@ -182,6 +182,24 @@ let DATA = null, Q = '', TAB = 0;
 const OPEN = {};
 const fmtDur = s => s.replace(/:/g,' ').replace(/hr/g,'ঘ ').replace(/min/g,'মি ').replace(/sec/g,'সে');
 
+// navigator.clipboard needs a secure context (https/localhost) and can silently
+// reject in some browsers/webviews; fall back to the old execCommand trick.
+async function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly','');
+    ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+
 function lessonRow(t, i){
   const demo = t.is_demo ? '<span class="demo">DEMO</span>' : '';
   let icon, acts;
@@ -267,9 +285,10 @@ function render(){
     updateXallLabel();
   });
   document.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
-    await navigator.clipboard.writeText(b.dataset.copy);
+    const ok = await copyText(b.dataset.copy);
     const bi = b.querySelector('.bi'), bl = b.querySelector('.bl');
-    b.classList.add('ok'); bi.innerHTML = ICONS.check; bl.textContent = 'হয়েছে';
+    if (ok) { b.classList.add('ok'); bi.innerHTML = ICONS.check; bl.textContent = 'হয়েছে'; }
+    else { bl.textContent = 'ব্যর্থ'; }
     setTimeout(()=>{ b.classList.remove('ok'); bi.innerHTML = ICONS.copy; bl.textContent = 'কপি'; }, 1400);
   });
 }
